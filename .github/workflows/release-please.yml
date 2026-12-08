@@ -1,13 +1,19 @@
 name: Release Please
 
-# On each push to develop, release-please opens or updates a release PR from the
-# conventional commits (feat:, fix:, ...) since the last release. Merging that PR
-# creates the vX.Y.Z tag and GitHub release, then moves the major tag (v1) to it.
+# Releases start only when you ask for one:
+#   1. Run this workflow from the Actions tab (Release Please, Run workflow, on develop).
+#      It opens or updates the release PR with the feat: and fix: commits since the last
+#      release.
+#   2. Merge that release PR. The push it makes creates the vX.Y.Z tag and the GitHub
+#      release with its notes, then moves the major tag (v1) to it.
+# Other pushes to develop only check for a merged release PR that isn't released yet:
+# they don't open or update a release PR.
 
 on:
   push:
     branches:
       - develop
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -28,6 +34,7 @@ jobs:
           # No release-type input here: with one, the action ignores both files below.
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
+          skip-github-pull-request: ${{ github.event_name == 'push' }}
 
       # Tags pushed with this workflow's token don't start other workflows, so the
       # major tag is moved here, in the same run that created the release.
