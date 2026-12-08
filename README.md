@@ -16,7 +16,7 @@ Turn your pytest results and coverage report into a clean summary on the GitHub 
 - name: Run tests
   run: pytest --junitxml=junit/test-results.xml --cov --cov-report=xml:junit/coverage.xml
 
-- uses: VatsalJagani/pytest-cov-action@v1.5
+- uses: VatsalJagani/pytest-cov-action@v1
   if: ${{ always() }}   # report even when tests fail
   with:
     pytest_results_file: junit/test-results.xml
@@ -24,6 +24,8 @@ Turn your pytest results and coverage report into a clean summary on the GitHub 
 ```
 
 The coverage report is optional: leave out `pytest_cov_file` to report tests only.
+
+`@v1` follows the latest 1.x release. To stay on one version, pin a tag from [Releases](https://github.com/VatsalJagani/pytest-cov-action/releases) or a full commit SHA.
 
 ![Tests passing](images/pytest_passing.png)
 
@@ -77,15 +79,4 @@ See [public repositories using this action](https://github.com/VatsalJagani/pyte
 
 ## Release notes
 
-### v1.5
-* A cleaner, shorter job summary: one status line, a counts table, and collapsible tracebacks, skipped tests and per-file coverage.
-* Fixed: skipped tests were counted as passed.
-* Fixed: a crash on failures or errors with no traceback text, and on coverage packages with no files.
-* `pytest_results_add_to_job_summary` and `pytest_cov_add_to_job_summary` now work.
-* New outputs with the test counts and coverage. The `stdout` and `stderr` outputs, which were never set, are removed.
-* Clear error annotations for failed tests, low coverage and missing or unreadable report files.
-* No longer checks out the repository, a step it never used that could fail on pull requests from forks.
-* Runs on Python 3.13 in an isolated virtual environment, with hash-pinned dependencies.
-
-### v1
-* First version of the GitHub action with use-case of adding Pytest-report and Pytest-cov-report to GitHub action step summary.
+See [CHANGELOG.md](CHANGELOG.md).
