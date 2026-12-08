@@ -6,7 +6,7 @@
 
 `prepare` turns the entries under "## Unreleased" in CHANGELOG.md into the section for
 the new version. This repo has no version file: the newest section in CHANGELOG.md is
-the version, so merging the release PR is what makes the Release workflow publish it.
+the version, so the Release workflow, run after merging the release PR, publishes it.
 
 Only the Python standard library is used, so it runs on any runner as is.
 """
