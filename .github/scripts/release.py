@@ -100,8 +100,10 @@ def add_release_section(version: str, today: date | None = None) -> int:
     unreleased = next((i for i, line in enumerate(lines) if line.rstrip() == UNRELEASED), -1)
     if unreleased < 0:
         raise SystemExit(f"Couldn't find the '{UNRELEASED}' heading in {NOTES_FILE.name}.")
-    notes = sum(1 for line in lines[unreleased + 1 : _section_end(lines, unreleased)] if line.strip())
-    lines[unreleased + 1 : unreleased + 1] = ["\n", release_heading(version, today or date.today()) + "\n"]
+    section = lines[unreleased + 1 : _section_end(lines, unreleased)]
+    notes = sum(1 for line in section if line.strip())
+    heading = release_heading(version, today or date.today())
+    lines[unreleased + 1 : unreleased + 1] = ["\n", heading + "\n"]
     NOTES_FILE.write_text("".join(lines), encoding="utf-8")
     return notes
 
@@ -117,8 +119,8 @@ def release_section(version: str) -> str:
 
 
 def _git(*args: str) -> str:
-    result = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True)
-    return result.stdout
+    run = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True)
+    return run.stdout
 
 
 def previous_tag(version: str) -> str | None:
@@ -166,7 +168,7 @@ def prepare(version: str) -> None:
     notes = add_release_section(version)
     print(f"{NOTES_FILE.name}: the notes under '{UNRELEASED}' are now the {version} section.")
     if notes == 0:
-        print(f"::warning::'{UNRELEASED}' was empty, so {version} has no notes yet. Add them to the release PR.")
+        print(f"::warning::'{UNRELEASED}' was empty, so {version} has no notes yet. Add them.")
 
 
 def main(argv: list[str]) -> None:
