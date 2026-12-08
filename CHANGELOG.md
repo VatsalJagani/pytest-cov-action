@@ -1,6 +1,13 @@
 # Changelog
 
-From 1.5.0 on, release-please adds each release here, and `v1` moves to the latest 1.x release.
+Each PR adds a line about its change under Unreleased. When a version is released, those
+lines become its notes here and on its GitHub release. See [RELEASING.md](.github/RELEASING.md).
+
+## Unreleased
+
+### Developer & Internal Changes
+
+* Releases now start from the Prepare release workflow, run by hand with the new version, instead of release-please. It opens a release PR that turns the lines under Unreleased into that version's notes. Merging the PR tags the release, publishes it on GitHub with those notes and moves `v1` to it. A check now makes sure each PR adds its line here, except Dependabot's.
 
 ## [1.5.0](https://github.com/VatsalJagani/pytest-cov-action/compare/v1.4...v1.5.0) (2026-12-08)
 

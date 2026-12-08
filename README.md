@@ -79,4 +79,4 @@ See [public repositories using this action](https://github.com/VatsalJagani/pyte
 
 ## Release notes
 
-See [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md). How releases are made: [RELEASING.md](.github/RELEASING.md).
