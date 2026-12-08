@@ -1,0 +1,51 @@
+name: Release Please
+
+# On each push to develop, release-please opens or updates a release PR from the
+# conventional commits (feat:, fix:, ...) since the last release. Merging that PR
+# creates the vX.Y.Z tag and GitHub release, then moves the major tag (v1) to it.
+
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release Please
+        id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          # No release-type input here: with one, the action ignores both files below.
+          config-file: .release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Tags pushed with this workflow's token don't start other workflows, so the
+      # major tag is moved here, in the same run that created the release.
+      - name: Check out the release commit
+        if: ${{ steps.release.outputs.release_created }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+
+      - name: Move the major version tag to the new release
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          TAG_NAME: ${{ steps.release.outputs.tag_name }}
+          MAJOR: ${{ steps.release.outputs.major }}
+          SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --force --annotate "v${MAJOR}" --message "v${MAJOR} -> ${TAG_NAME}" "$SHA"
+          git push --force origin "refs/tags/v${MAJOR}"
+          echo "Moved v${MAJOR} to ${TAG_NAME} (${SHA})" >> "$GITHUB_STEP_SUMMARY"
