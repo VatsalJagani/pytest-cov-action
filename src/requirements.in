@@ -1,4 +1,7 @@
-# Direct dependencies. requirements.txt is generated from this file with:
-#   uv pip compile requirements.in --universal --python-version 3.13 --generate-hashes -o requirements.txt
+# Direct dependencies. requirements.txt is generated from this file by running,
+# in this folder, with Python 3.13 and pip-tools:
+#   pip-compile --generate-hashes --output-file=requirements.txt --strip-extras requirements.in
+# Keep using pip-compile: Dependabot regenerates requirements.txt with it, reading
+# the Python version and these options from the header at the top of that file.
 github-action-toolkit==0.10.0
 defusedxml==0.7.1

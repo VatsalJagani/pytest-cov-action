@@ -8,3 +8,14 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # The action's runtime dependencies: src/requirements.in and the hash-pinned
+  # src/requirements.txt that pip-compile generates from it.
+  - package-ecosystem: pip
+    directory: /src
+    schedule:
+      interval: weekly
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
