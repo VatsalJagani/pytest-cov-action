@@ -37,39 +37,61 @@ inputs:
 
 
 outputs:
-  stdout:
-    description: "Program stdout"
-  stderr:
-    description: "Program stderr"
+  tests_passed:
+    description: "'true' when no test failed or errored, otherwise 'false'."
+    value: ${{ steps.report.outputs.tests_passed }}
+  coverage_passed:
+    description: "'true' when coverage is at or above pytest_cov_failure_threshold (or no coverage file was given), otherwise 'false'."
+    value: ${{ steps.report.outputs.coverage_passed }}
+  coverage_percentage:
+    description: "Overall line coverage percentage, for example '87.50'. Empty when no coverage file was given."
+    value: ${{ steps.report.outputs.coverage_percentage }}
+  total_tests:
+    description: "Number of tests in the results file."
+    value: ${{ steps.report.outputs.total_tests }}
+  passed_tests:
+    description: "Number of passed tests (skipped tests are not counted)."
+    value: ${{ steps.report.outputs.passed_tests }}
+  failed_tests:
+    description: "Number of failed tests."
+    value: ${{ steps.report.outputs.failed_tests }}
+  skipped_tests:
+    description: "Number of skipped tests."
+    value: ${{ steps.report.outputs.skipped_tests }}
+  errors:
+    description: "Number of tests that errored."
+    value: ${{ steps.report.outputs.errors }}
   error:
-    description: "A string of 'true' or 'false' that tells if there were errors."
+    description: "A string of 'true' or 'false' that tells if tests or the coverage check failed."
+    value: ${{ steps.report.outputs.error }}
 
 runs:
   using: "composite"
   steps:
-    - name: "Extracting the current branch name"
-      shell: bash
-      run: echo "branch=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}" >> $GITHUB_OUTPUT
-      id: extract_branch
-
-    - name: "Clone the Repository"
-      uses: actions/checkout@v4
-      with:
-        ref: ${{ steps.extract_branch.outputs.branch }}
-        path: repodir
-
+    # The action reads only the report files, so it does not check out the repository.
+    # update-environment is off so the caller's own Python on PATH is left as it was.
     - name: "Install Python"
-      uses: actions/setup-python@v5
+      id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.11'
+        python-version: "3.13"
+        update-environment: false
 
     - name: "Install dependencies"
+      id: venv
       shell: bash
+      env:
+        PYTHON_BIN: ${{ steps.python.outputs.python-path }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        python -m pip install --upgrade pip
-        python -m pip install github_action_toolkit
+        venv="$RUNNER_TEMP/pytest-cov-action-venv"
+        "$PYTHON_BIN" -m venv "$venv"
+        if [ -x "$venv/bin/python" ]; then py="$venv/bin/python"; else py="$venv/Scripts/python.exe"; fi
+        "$py" -m pip install --disable-pip-version-check --quiet --require-hashes --only-binary=:all: -r "$ACTION_PATH/src/requirements.txt"
+        echo "python=$py" >> "$GITHUB_OUTPUT"
 
     - name: "Running the GitHub action for pytest and pytest-cov reports analysis."
+      id: report
       shell: bash
       env:
         INPUT_PYTEST_RESULTS_FILE: ${{ inputs.pytest_results_file }}
@@ -78,5 +100,7 @@ runs:
         INPUT_PYTEST_COV_ADD_TO_JOB_SUMMARY: ${{ inputs.pytest_cov_add_to_job_summary }}
         INPUT_PYTEST_COV_FAILURE_THRESHOLD: ${{ inputs.pytest_cov_failure_threshold }}
         INPUT_SHOW_PASSING_TEST_CASES: ${{ inputs.show_passing_test_cases }}
+        ACTION_PATH: ${{ github.action_path }}
+        VENV_PYTHON: ${{ steps.venv.outputs.python }}
       run: |
-        python -u ${{ github.action_path }}/src/main.py
+        "$VENV_PYTHON" -u "$ACTION_PATH/src/main.py"

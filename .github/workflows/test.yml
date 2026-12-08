@@ -1,0 +1,103 @@
+name: Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r src/requirements.txt
+          python -m pip install pytest pytest-cov
+
+      - name: Run tests
+        run: python -m pytest tests --junitxml=junit/unit-results.xml --cov=src --cov-report=xml:junit/unit-coverage.xml
+
+      # The action reports on its own tests.
+      - name: Report
+        if: ${{ always() }}
+        uses: ./
+        with:
+          pytest_results_file: junit/unit-results.xml
+          pytest_cov_file: junit/unit-coverage.xml
+          pytest_cov_failure_threshold: 80
+
+  self-test:
+    name: Action on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Passing tests and enough coverage
+        id: passing
+        uses: ./
+        with:
+          pytest_results_file: tests/fixtures/passing-results.xml
+          pytest_cov_file: tests/fixtures/passing-coverage.xml
+          pytest_cov_failure_threshold: 50
+          show_passing_test_cases: true
+
+      - name: Failing tests and low coverage
+        id: failing
+        continue-on-error: true
+        uses: ./
+        with:
+          pytest_results_file: tests/fixtures/mixed-results.xml
+          pytest_cov_file: tests/fixtures/mixed-coverage.xml
+          pytest_cov_failure_threshold: 70
+
+      - name: Check outputs
+        shell: bash
+        env:
+          PASSING_TESTS_PASSED: ${{ steps.passing.outputs.tests_passed }}
+          PASSING_COVERAGE: ${{ steps.passing.outputs.coverage_percentage }}
+          PASSING_ERROR: ${{ steps.passing.outputs.error }}
+          FAILING_OUTCOME: ${{ steps.failing.outcome }}
+          FAILING_TESTS_PASSED: ${{ steps.failing.outputs.tests_passed }}
+          FAILING_COVERAGE_PASSED: ${{ steps.failing.outputs.coverage_passed }}
+          FAILING_SKIPPED: ${{ steps.failing.outputs.skipped_tests }}
+          FAILING_PASSED: ${{ steps.failing.outputs.passed_tests }}
+        run: |
+          set -u
+          check() { if [ "$2" != "$3" ]; then echo "::error::$1: expected '$3', got '$2'"; status=1; fi; }
+          status=0
+          check "passing tests_passed" "$PASSING_TESTS_PASSED" "true"
+          check "passing coverage_percentage" "$PASSING_COVERAGE" "60.00"
+          check "passing error" "$PASSING_ERROR" "false"
+          check "failing outcome" "$FAILING_OUTCOME" "failure"
+          check "failing tests_passed" "$FAILING_TESTS_PASSED" "false"
+          check "failing coverage_passed" "$FAILING_COVERAGE_PASSED" "false"
+          check "failing skipped_tests" "$FAILING_SKIPPED" "1"
+          check "failing passed_tests" "$FAILING_PASSED" "1"
+          exit $status
+
+      - name: Caller's Python is left unchanged
+        shell: bash
+        run: python -c "import github_action_toolkit" && { echo "::error::the action leaked its dependencies into the caller's Python"; exit 1; } || echo "OK"
