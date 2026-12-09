@@ -7,7 +7,7 @@ lines become its notes here and on its GitHub release. See [RELEASING.md](.githu
 
 ### Developer & Internal Changes
 
-* Releases now start from the Prepare release workflow, run by hand with the new version, instead of release-please. It opens a release PR that turns the lines under Unreleased into that version's notes. Merging the PR tags the release, publishes it on GitHub with those notes and moves `v1` to it. A check now makes sure each PR adds its line here, except Dependabot's.
+* Releases now start from the Prepare release workflow, run by hand with the new version, instead of release-please. It opens a release PR that turns the lines under Unreleased into that version's notes. After the PR is merged, running the Release workflow by hand tags the release, publishes it on GitHub with those notes and moves `v1` to it; neither workflow runs on its own. A check now makes sure each PR adds its line here, except Dependabot's.
 
 ## [1.5.0](https://github.com/VatsalJagani/pytest-cov-action/compare/v1.4...v1.5.0) (2026-12-08)
 
