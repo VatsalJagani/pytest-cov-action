@@ -3,5 +3,5 @@
 #   pip-compile --generate-hashes --output-file=requirements.txt --strip-extras requirements.in
 # Keep using pip-compile: Dependabot regenerates requirements.txt with it, reading
 # the Python version and these options from the header at the top of that file.
-github-action-toolkit==0.10.0
+github-action-toolkit==0.11.0
 defusedxml==0.7.1
