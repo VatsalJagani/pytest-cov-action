@@ -362,9 +362,9 @@ gitdb==4.0.12 \
     --hash=sha256:5ef71f855d191a3326fcfbc0d5da835f26b13fbcba60c32c21091c349ffdb571 \
     --hash=sha256:67073e15955400952c6565cc3e707c554a4eea2e428946f7a4c162fab9bd9bcf
     # via gitpython
-github-action-toolkit==0.10.0 \
-    --hash=sha256:08275418bdc0034286185e22226920285e7386445032c14455a62fb33064dba7 \
-    --hash=sha256:7f640b7627726172dc8797a21cee57bb261fcd98fb9c28e20933fd2126e0e6e4
+github-action-toolkit==0.11.0 \
+    --hash=sha256:9dc7c9e81101fe9e971859575daab09a9d05ee995b11d935778499bba4acf713 \
+    --hash=sha256:b3da22fa86b8e8433bb8066f10436c526b2e0ef4f7f1b96c1ed2d2e01ee89d54
     # via -r requirements.in
 gitpython==3.2.1 \
     --hash=sha256:0f1229ec5c057bdabdeeda8bda4f17bda679ab33dbccc00f24e6a480553c8613 \
